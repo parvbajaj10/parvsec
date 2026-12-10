@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111113">
+<title>parvsec</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+  :root {
+    --bg: #111113;
+    --surface: #18181b;
+    --surface-2: #1f1f23;
+    --border: #27272a;
+    --border-subtle: #1e1e21;
+    --text: #e4e4e7;
+    --text-2: #a1a1aa;
+    --text-3: #71717a;
+    --white: #fafafa;
+    --green: #22c55e;
+    --green-dim: rgba(34, 197, 94, 0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.10);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.10);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59, 130, 246, 0.10);
+    --purple: #a855f7;
+    --purple-dim: rgba(168, 85, 247, 0.12);
+    --cyan: #06b6d4;
+    --cyan-dim: rgba(6, 182, 212, 0.12);
+    --mono: 'IBM Plex Mono', 'SF Mono', 'Consolas', monospace;
+    --sans: 'Inter', -apple-system, system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 48px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .hdr-left { display: flex; align-items: center; gap: 16px; }
+  .logo { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--white); letter-spacing: -0.3px; }
+  .event-tag { font-size: 11px; font-weight: 500; color: var(--text-3); padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; }
+  .hdr-right { display: flex; align-items: center; gap: 20px; }
+  .clock { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--text-2); letter-spacing: 0.5px; }
+  .clock.warn { color: var(--amber); }
+  .clock.crit { color: var(--red); }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .live-label { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
+  .disconnected .live-dot { background: var(--red); }
+  .awaiting .live-dot { background: var(--blue); animation: pulse-ring 1.5s ease-out infinite; }
+
+  .banner { padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+  .banner-wave { background: var(--amber-dim); border-bottom: 1px solid rgba(245,158,11,0.15); color: var(--amber); }
+  .banner-rf { background: var(--red-dim); border-bottom: 1px solid rgba(239,68,68,0.15); color: var(--red); font-weight: 500; }
+  .banner-rf .rf-pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); margin-right: 10px; flex-shrink: 0; animation: rf-pulse 1s ease-in-out infinite; }
+  @keyframes rf-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .rf-banner-inner { display: flex; align-items: center; gap: 16px; flex: 1; }
+  .rf-label { font-weight: 700; letter-spacing: 1px; font-size: 12px; text-transform: uppercase; }
+  .rf-timer { font-family: var(--mono); font-size: 16px; font-weight: 600; letter-spacing: 1px; }
+  .rf-stats { font-size: 12px; font-family: var(--mono); opacity: 0.8; }
+  .rf-ended { background: var(--surface-2); border-bottom: 1px solid var(--border); color: var(--text-3); font-weight: 500; }
+  .banner-decision { background: rgba(59,130,246,0.12); border-bottom: 1px solid rgba(59,130,246,0.2); color: var(--blue); font-weight: 500; gap: 10px; }
+  .banner-decision .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex-shrink: 0; animation: pulse-ring 1.5s ease-out infinite; }
+  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(59,130,246,0.5); } 70% { box-shadow: 0 0 0 6px rgba(59,130,246,0); } 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); } }
+  .banner-decision .decision-q { flex: 1; }
+  .banner-decision .decision-type { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.6; margin-right: 8px; }
+  .banner-decision .decision-time { font-family: var(--mono); font-size: 11px; opacity: 0.5; flex-shrink: 0; }
+  .dismiss-btn { background: none; border: 1px solid currentColor; opacity: 0.4; color: inherit; padding: 2px 8px; border-radius: 3px; font-size: 11px; cursor: pointer; font-family: var(--sans); }
+  .dismiss-btn:hover { opacity: 0.7; }
+
+  .metrics { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .metric { flex: 1; padding: 14px 24px; border-right: 1px solid var(--border); }
+  .metric:last-child { border-right: none; }
+  .metric-val { font-family: var(--mono); font-size: 22px; font-weight: 600; line-height: 1; }
+  .metric-label { font-size: 11px; color: var(--text-3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-sub { font-size: 11px; color: var(--text-3); font-family: var(--mono); margin-top: 2px; }
+
+  .layout { display: grid; grid-template-columns: 1fr 340px; min-height: calc(100vh - 48px); }
+  .main { border-right: 1px solid var(--border); }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); padding: 0 24px; }
+  .tab { padding: 10px 0; margin-right: 24px; font-size: 13px; color: var(--text-3); cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.15s; }
+  .tab:hover { color: var(--text-2); }
+  .tab.active { color: var(--white); border-bottom-color: var(--white); }
+  .tab .ct { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-left: 4px; }
+
+  .search-bar {
+    padding: 10px 24px 0;
+    background: var(--bg);
+  }
+  .search-bar input {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-bar input::placeholder { color: var(--text-3); }
+  .search-bar input:focus { border-color: var(--text-3); }
+
+  .status-filters {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 8px 24px;
+    background: var(--bg);
+  }
+  .status-chip {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-3);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .status-chip:hover { color: var(--text-2); border-color: var(--text-3); }
+  .status-chip.active { background: var(--white); color: var(--bg); border-color: var(--white); }
+
+  .showing-count {
+    padding: 2px 24px 8px;
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: var(--mono);
+    background: var(--bg);
+  }
+
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { text-align: left; font-size: 11px; font-weight: 500; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 24px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 48px; cursor: pointer; user-select: none; }
+  .tbl th:hover { color: var(--text-2); }
+  .tbl th .sort-arrow { font-size: 10px; margin-left: 3px; opacity: 0.4; }
+  .tbl th.sorted .sort-arrow { opacity: 1; color: var(--white); }
+  .tbl th.sorted { color: var(--text); }
+  .tbl td { padding: 10px 24px; border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
+  .tbl tr:hover td { background: var(--surface); }
+  .tbl tr.row-active td { background: var(--blue-dim); }
+  .tbl tr.row-new td { background: var(--amber-dim); }
+  .tbl tr.row-rf td:first-child { border-left: 3px solid var(--red); }
+  .c-name { font-weight: 500; color: var(--white); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-cat { color: var(--text-3); font-size: 12px; }
+  .c-pts { font-family: var(--mono); font-weight: 500; }
+  .c-solves { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+  .c-steps { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 3px; }
+  .b-solved { background: var(--green-dim); color: var(--green); }
+  .b-solving { background: var(--blue-dim); color: var(--blue); }
+  .b-parked { background: var(--amber-dim); color: var(--amber); }
+  .b-queued { background: var(--surface-2); color: var(--text-3); }
+  .b-new { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+  .b-unsolvable { background: var(--red-dim); color: var(--red); }
+  .b-withdrawn { background: var(--surface-2); color: var(--text-3); text-decoration: line-through; }
+  .b-teammate { background: var(--purple-dim); color: var(--purple); }
+  .b-external { background: var(--cyan-dim); color: var(--cyan); }
+  .solver-badge {
+    display: inline-block; font-size: 9px; font-weight: 600;
+    font-family: var(--mono); padding: 1px 4px; border-radius: 2px;
+    background: var(--surface-2); color: var(--text-2);
+    margin-left: 4px; vertical-align: middle;
+    letter-spacing: 0.3px; text-transform: uppercase;
+  }
+
+  .sidebar { overflow-y: auto; }
+  .sb-section { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .sb-title { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+  .solver-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12px; }
+  .solver-row + .solver-row { border-top: 1px solid var(--border-subtle); }
+  .solver-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .solver-dot.s-active { background: var(--green); }
+  .solver-dot.s-idle { background: var(--text-3); }
+  .solver-dot.s-offline { background: var(--red); }
+  .solver-name { font-weight: 500; color: var(--text); }
+  .solver-chall { color: var(--text-3); font-size: 11px; font-family: var(--mono); margin-left: auto; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .feed-wrap { max-height: 260px; overflow-y: auto; }
+  .feed-wrap::-webkit-scrollbar { width: 3px; }
+  .feed-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .feed-search { width: 100%; padding: 5px 8px; font-size: 11px; font-family: var(--mono); background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; color: var(--text); margin-bottom: 8px; outline: none; box-sizing: border-box; }
+  .feed-search:focus { border-color: var(--blue); }
+  .feed-search::placeholder { color: var(--text-3); }
+  .feed-item.feed-hidden { display: none; }
+  .feed-item { padding: 7px 0; font-size: 12px; line-height: 1.5; color: var(--text-2); }
+  .feed-item + .feed-item { border-top: 1px solid var(--border-subtle); }
+  .feed-ts { font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-right: 6px; }
+  .f-flag { color: var(--green); font-weight: 500; }
+  .f-park { color: var(--amber); }
+  .f-start { color: var(--text-2); }
+  .f-wave { color: var(--amber); font-weight: 500; }
+  .f-decision { color: var(--blue); font-weight: 500; }
+  .f-info { color: var(--text-3); font-style: italic; }
+
+  .cat-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .cat-label { font-size: 12px; color: var(--text-3); min-width: 60px; }
+  .cat-bar-bg { flex: 1; height: 3px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+  .cat-bar { height: 100%; border-radius: 2px; background: var(--text-2); }
+  .cat-count { font-family: var(--mono); font-size: 11px; color: var(--text-3); width: 30px; text-align: right; }
+
+  .budget-bg { width: 100%; height: 3px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+  .budget-fill { height: 100%; background: var(--text-3); border-radius: 2px; transition: width 0.5s; }
+  .budget-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--text-3); margin-top: 6px; }
+
+  .hint-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-top: 8px; }
+  .hint-box h5 { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .hint-box p { font-size: 11px; color: var(--text-3); line-height: 1.5; }
+
+  .empty-state { padding: 40px 24px; text-align: center; color: var(--text-3); font-size: 13px; }
+  .empty-state .mono { font-family: var(--mono); font-size: 12px; margin-top: 8px; color: var(--text-3); }
+
+  /* iPad landscape + small laptops (1024-1199) */
+  @media (max-width: 1199px) {
+    .layout { grid-template-columns: 1fr 300px; }
+    .tbl th, .tbl td { padding: 10px 16px; }
+    .search-bar { padding: 10px 16px 0; }
+    .status-filters { padding: 8px 16px; }
+    .showing-count { padding: 2px 16px 8px; }
+  }
+
+  /* iPad portrait (768-1023) */
+  @media (max-width: 1023px) {
+    .layout { grid-template-columns: 1fr; }
+    .main { border-right: none; }
+    .sidebar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    .sidebar .sb-section { border-right: 1px solid var(--border); }
+    .sidebar .sb-section:nth-child(even) { border-right: none; }
+    .metrics { flex-wrap: wrap; }
+    .metric { flex: none; width: 33.33%; border-bottom: 1px solid var(--border); }
+    .metric:nth-child(3) { border-right: none; }
+    .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { white-space: nowrap; flex-shrink: 0; }
+  }
+
+  /* iPhone / small mobile (< 768) */
+  @media (max-width: 767px) {
+    header { padding: 0 16px; height: 44px; }
+    .event-tag { display: none; }
+    .hdr-right { gap: 12px; }
+    .clock { font-size: 12px; }
+    .live-label { font-size: 11px; }
+    .live-label span:not(.live-dot) { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .banner { padding: 6px 16px; font-size: 12px; }
+    .rf-timer { font-size: 14px; }
+
+    .metrics { flex-wrap: wrap; }
+    .metric { flex: none; width: 50%; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .metric:nth-child(odd) { border-right: 1px solid var(--border); }
+    .metric:nth-child(even) { border-right: none; }
+    .metric-val { font-size: 18px; }
+    .metric-label { font-size: 10px; }
+
+    .layout { grid-template-columns: 1fr; }
+    .main { border-right: none; }
+    .sidebar { display: block; border-top: 1px solid var(--border); }
+    .sidebar .sb-section { border-right: none; }
+
+    .tabs { padding: 0 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { white-space: nowrap; flex-shrink: 0; margin-right: 16px; font-size: 12px; padding: 8px 0; }
+
+    .search-bar { padding: 8px 16px 0; }
+    .search-bar input { font-size: 12px; padding: 6px 10px; }
+    .status-filters { padding: 6px 16px; gap: 4px; }
+    .status-chip { font-size: 10px; padding: 2px 8px; }
+    .showing-count { padding: 2px 16px 6px; font-size: 10px; }
+
+    .tbl th, .tbl td { padding: 8px 12px; font-size: 12px; }
+    .tbl th { top: 44px; }
+    /* Hide solves and steps columns on phone */
+    .tbl th:nth-child(4), .tbl td:nth-child(4),
+    .tbl th:nth-child(6), .tbl td:nth-child(6) { display: none; }
+    .c-name { font-size: 12px; max-width: 140px; }
+    .c-pts { font-size: 12px; }
+    .badge { font-size: 10px; padding: 1px 6px; }
+    .solver-badge { font-size: 8px; padding: 1px 3px; }
+
+    .feed-item { font-size: 11px; padding: 6px 0; }
+    .feed-search { font-size: 10px; padding: 4px 6px; }
+    .sb-section { padding: 14px 16px; }
+    .sb-title { font-size: 10px; margin-bottom: 10px; }
+
+    .empty-state { padding: 24px 16px; }
+    .empty-state .mono { font-size: 10px; word-break: break-all; }
+  }
+
+  /* iPhone SE / very small (< 390) */
+  @media (max-width: 389px) {
+    .metric { padding: 10px 12px; }
+    .metric-val { font-size: 16px; }
+    .tbl th, .tbl td { padding: 6px 8px; }
+    /* Also hide category column on tiny screens */
+    .tbl th:nth-child(2), .tbl td:nth-child(2) { display: none; }
+    .tab { margin-right: 12px; font-size: 11px; }
+    .c-name { max-width: 110px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <div class="logo">parvsec</div>
+    <div class="event-tag" id="eventTag">--</div>
+  </div>
+  <div class="hdr-right">
+    <div class="live-label" id="liveLabel">
+      <span class="live-dot"></span>
+      <span id="liveText">connecting...</span>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div id="banners"></div>
+
+<div class="metrics" id="metricsBar">
+  <div class="metric"><div class="metric-val" id="mSolved" style="color:var(--green)">-</div><div class="metric-label">Solved</div><div class="metric-sub" id="mTotal">/ -</div></div>
+  <div class="metric"><div class="metric-val" id="mPoints">-</div><div class="metric-label">Points</div><div class="metric-sub" id="mPointsMax">/ -</div></div>
+  <div class="metric"><div class="metric-val" id="mParked" style="color:var(--amber)">-</div><div class="metric-label">Parked</div></div>
+  <div class="metric"><div class="metric-val" id="mQueued" style="color:var(--text-3)">-</div><div class="metric-label">Queued</div><div class="metric-sub" id="mNew"></div></div>
+</div>
+
+<div class="layout">
+  <div class="main">
+    <div class="tabs" id="tabs"></div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search challenges by name, category, or notes..." />
+    </div>
+    <div class="status-filters" id="statusFilters">
+      <span class="status-chip active" data-status="all">All</span>
+      <span class="status-chip" data-status="unsolved">Unsolved</span>
+      <span class="status-chip" data-status="in-progress">Solving</span>
+      <span class="status-chip" data-status="parked">Parked</span>
+      <span class="status-chip" data-status="solved">Solved</span>
+      <span class="status-chip" data-status="unsolvable">Unsolvable</span>
+    </div>
+    <div class="showing-count" id="showingCount"></div>
+    <table class="tbl">
+      <thead><tr>
+        <th data-sort="name">Challenge<span class="sort-arrow"></span></th>
+        <th data-sort="category">Category<span class="sort-arrow"></span></th>
+        <th data-sort="points">Points<span class="sort-arrow"></span></th>
+        <th data-sort="solves">Solves<span class="sort-arrow"></span></th>
+        <th data-sort="status">Status<span class="sort-arrow"></span></th>
+        <th data-sort="steps">Steps<span class="sort-arrow"></span></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState">
+      <div>Waiting for state.json</div>
+      <div class="mono">python3 scripts/ctf-dashboard.py ~/ctf-work/your-ctf</div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sb-section" id="solversSection" style="display:none">
+      <div class="sb-title">Solvers</div>
+      <div id="solversList"></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Activity</div>
+      <input type="text" id="feedSearch" class="feed-search" placeholder="Search activity, flags..." />
+      <div class="feed-wrap" id="feed"><div class="feed-item" style="color:var(--text-3)">Waiting for events...</div></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-title">Categories</div>
+      <div id="catBars"></div>
+    </div>
+    <div class="sb-section" id="budgetSection" style="display:none">
+      <div class="sb-title">Budget</div>
+      <div class="budget-bg"><div class="budget-fill" id="budgetFill" style="width:0%"></div></div>
+      <div class="budget-label"><span id="budgetUsed">-</span><span id="budgetLeft">-</span></div>
+    </div>
+    <div class="sb-section" id="hintSection" style="display:none">
+      <div class="sb-title">Hints <span id="hintCount" style="color:var(--amber)"></span></div>
+      <div id="hintList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const POLL_MS = 2000;
+const NAME_TRUNCATE = 24;
+let activeFilter = 'all';
+let activeStatusFilter = 'all';
+let searchQuery = '';
+let sortCol = null;
+let sortDir = 'asc';
+let prevNormState = null;
+let events = [];
+let connected = false;
+let origCatNames = {};
+let rfTimerInterval = null;
+
+let headersWired = false;
+function wireHeaders() {
+  if (headersWired) return;
+  document.querySelectorAll('.tbl th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (sortCol === col) {
+        if (sortDir === 'asc') sortDir = 'desc';
+        else { sortCol = null; sortDir = 'asc'; }
+      } else {
+        sortCol = col;
+        sortDir = 'asc';
+      }
+      if (prevNormState) render(prevNormState, true);
+    });
+  });
+  headersWired = true;
+}
+
+// Wire search input
+document.getElementById('searchInput').addEventListener('keyup', function() {
+  searchQuery = this.value.trim().toLowerCase();
+  if (prevNormState) render(prevNormState, true);
+});
+
+// Wire status filter chips
+document.getElementById('statusFilters').addEventListener('click', function(e) {
+  const chip = e.target.closest('.status-chip');
+  if (!chip) return;
+  activeStatusFilter = chip.dataset.status;
+  document.querySelectorAll('.status-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  if (prevNormState) render(prevNormState, true);
+});
+
+const _qs = new URLSearchParams(window.location.search);
+const _token = _qs.get('t');
+function apiUrl(path) { return _token ? `${path}?t=${_token}` : path; }
+
+// --- STATUS MAP (case-insensitive failsafe) ---
+const STATUS_MAP = {
+  'analyzing': 'in-progress', 'solving': 'in-progress', 'recon-done': 'unsolved',
+  'blocked': 'parked', 'failed': 'unsolvable', 'withdrawn': 'withdrawn',
+  'solved': 'solved', 'parked': 'parked', 'unsolved': 'unsolved',
+  'in-progress': 'in-progress', 'unsolvable': 'unsolvable',
+  'analyzed-hard': 'parked', 'analyzed-medium': 'unsolved',
+  'analyzed': 'unsolved', 'queued': 'unsolved', 'skipped': 'unsolvable',
+  'done': 'solved', 'flagged': 'solved', 'timeout': 'parked',
+  'working': 'in-progress', 'active': 'in-progress',
+  'solved_pending_submit': 'parked', 'in_progress': 'in-progress',
+};
+
+function mapStatus(raw) {
+  const s = (raw || 'unsolved').toLowerCase();
+  if (STATUS_MAP[s]) return STATUS_MAP[s];
+  if (s.startsWith('blocked')) return 'parked';
+  if (s.startsWith('analyzed')) return 'parked';
+  return s;
+}
+
+// --- NORMALIZER ---
+function normalizeState(raw) {
+  const s = Object.assign({}, raw);
+
+  // challenges: object -> array
+  if (s.challenges && !Array.isArray(s.challenges)) {
+    s.challenges = Object.entries(s.challenges).map(([name, c]) => ({
+      id: c.id || 0,
+      name: name,
+      category: c.cat || c.category || '',
+      value: c.pts || c.value || 0,
+      status: mapStatus(c.status),
+      attempts: c.attempts || 0,
+      steps_used: c.steps_used || 0,
+      flag: c.flag || null,
+      notes: c.notes || [],
+      parked_reason: c.parked_reason || (Array.isArray(c.notes) ? c.notes.join('; ') : c.notes) || null,
+      solves: c.solves,
+      wave: c.wave, discovered_at: c.discovered_at,
+      solved_by: c.solved_by || null,
+      locked_by: c.locked_by || null,
+      locked_at: c.locked_at || null
+    }));
+  } else if (Array.isArray(s.challenges)) {
+    s.challenges = s.challenges.map(c => Object.assign({}, c, {
+      status: mapStatus(c.status),
+      solved_by: c.solved_by || null,
+      locked_by: c.locked_by || null,
+      locked_at: c.locked_at || null
+    }));
+  }
+  if (!s.challenges) s.challenges = [];
+
+  // Wargame normalization: levels object -> challenges array
+  // Wargames (venatus, natas, etc.) store progress as levels:{1:{...},2:{...}}
+  // instead of challenges:[]. Convert so the rest of the pipeline works.
+  if (s.challenges.length === 0 && s.levels && typeof s.levels === 'object') {
+    const totalKnown = s.levels_total_known || s.total_levels || s.levels_total || Object.keys(s.levels).length;
+    s.challenges = Object.entries(s.levels).map(([num, lv]) => ({
+      id: parseInt(num, 10),
+      name: lv.title || `Level ${num}`,
+      category: 'wargame',
+      value: 1,
+      status: mapStatus(lv.status || 'unsolved'),
+      attempts: 0,
+      steps_used: 0,
+      flag: lv.answer || null,
+      notes: lv.technique ? [lv.technique] : [],
+      parked_reason: lv.progress || null,
+      solves: null,
+      solved_by: null,
+      locked_by: null,
+      locked_at: null
+    }));
+    // Synthesize unseen levels up to total_known
+    const existingNums = new Set(Object.keys(s.levels).map(n => parseInt(n, 10)));
+    for (let i = 1; i <= totalKnown; i++) {
+      if (!existingNums.has(i)) {
+        s.challenges.push({
+          id: i, name: `Level ${i}`, category: 'wargame', value: 1,
+          status: 'unsolved', attempts: 0, steps_used: 0, flag: null,
+          notes: [], parked_reason: null, solves: null,
+          solved_by: null, locked_by: null, locked_at: null
+        });
+      }
+    }
+    s.challenges.sort((a, b) => a.id - b.id);
+    // Surface wargame metadata
+    if (s.highest_solved) s._wargame_highest = s.highest_solved;
+  }
+
+  // Preserve original category casing for display
+  s.challenges.forEach(c => {
+    const key = (c.category || 'misc').toLowerCase();
+    if (c.category && !origCatNames[key]) origCatNames[key] = c.category;
+  });
+
+  // platform: object -> string for header display
+  if (typeof s.platform === 'object' && s.platform !== null) {
+    s.base_url = s.base_url || (s.platform.host ? `https://${s.platform.host}` : '');
+    s.platform_label = s.platform.type || s.platform.host || '';
+  }
+
+  // budget: may be missing entirely
+  if (!s.budget) s.budget = {};
+
+  // solvers: default to empty array
+  if (!Array.isArray(s.solvers)) s.solvers = [];
+
+  // rapid_fire: default to null, derive epoch if missing
+  if (!s.rapid_fire) s.rapid_fire = null;
+  if (s.rapid_fire && s.rapid_fire.active && s.rapid_fire.started_at && !s.rapid_fire.started_at_epoch) {
+    const parsed = new Date(s.rapid_fire.started_at).getTime();
+    if (!isNaN(parsed)) s.rapid_fire.started_at_epoch = Math.floor(parsed / 1000);
+  }
+
+  // flags_obtained: keys may be "cmd3 (Grotesque)" or just "cmd3"
+  if (s.flags_obtained && typeof s.flags_obtained === 'object') {
+    Object.entries(s.flags_obtained).forEach(([key, flag]) => {
+      const name = key.split(' (')[0].trim();
+      const c = s.challenges.find(ch => ch.name === name);
+      if (c && c.status !== 'solved') { c.status = 'solved'; c.flag = flag; }
+    });
+  }
+
+  return s;
+}
+
+// --- RAPID FIRE TIMER ---
+function startRfTimer(rf) {
+  stopRfTimer();
+  if (!rf || !rf.active || !rf.started_at_epoch || !rf.time_budget_minutes) return;
+  const endEpoch = rf.started_at_epoch + rf.time_budget_minutes * 60;
+  rfTimerInterval = setInterval(() => {
+    const now = Math.floor(Date.now() / 1000);
+    const remaining = endEpoch - now;
+    const timerEl = document.getElementById('rfTimer');
+    if (!timerEl) { stopRfTimer(); return; }
+    if (remaining <= 0) {
+      timerEl.textContent = '00:00';
+      stopRfTimer();
+      // Re-render to show ended state
+      if (prevNormState) render(prevNormState, true);
+    } else {
+      const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const ss = String(remaining % 60).padStart(2, '0');
+      timerEl.textContent = mm + ':' + ss;
+    }
+  }, 1000);
+}
+
+function stopRfTimer() {
+  if (rfTimerInterval) { clearInterval(rfTimerInterval); rfTimerInterval = null; }
+}
+
+// --- POLLING ---
+async function poll() {
+  try {
+    const [stateRes, eventsRes] = await Promise.all([
+      fetch(apiUrl('/api/state')),
+      fetch(apiUrl('/api/events'))
+    ]);
+
+    if (stateRes.ok) {
+      const raw = await stateRes.json();
+      if (!raw.error) {
+        connected = true;
+        const norm = normalizeState(raw);
+        render(norm, true);
+        prevNormState = norm;
+      }
+    } else {
+      connected = false;
+    }
+
+    if (eventsRes.ok) {
+      const ev = await eventsRes.json();
+      if (Array.isArray(ev) && ev.length > 0) {
+        events = ev;
+        renderFeed();
+      }
+    }
+
+    document.getElementById('liveLabel').classList.toggle('disconnected', !connected);
+    document.getElementById('liveLabel').classList.toggle('awaiting', connected && prevNormState && !!prevNormState.pending_decision);
+  } catch (e) {
+    connected = false;
+    document.getElementById('liveLabel').classList.add('disconnected');
+    document.getElementById('liveText').textContent = 'disconnected';
+  } finally {
+    setTimeout(poll, POLL_MS);
+  }
+}
+
+// --- RENDER ---
+function render(state, skipNormalize) {
+  if (!skipNormalize) state = normalizeState(state);
+  const challs = state.challenges || [];
+  const budget = state.budget || {};
+  const solvers = state.solvers || [];
+  const rf = state.rapid_fire || null;
+
+  // Build solver lookup
+  const solverMap = {};
+  solvers.forEach(sv => { solverMap[sv.id] = sv; });
+  const multiSolver = solvers.length >= 2;
+
+  // Build rapid fire challenge set
+  const rfChallengeIds = new Set();
+  if (rf && rf.challenge_ids && Array.isArray(rf.challenge_ids)) {
+    rf.challenge_ids.forEach(id => rfChallengeIds.add(id));
+  }
+
+  // Header
+  const platform = state.platform_label || state.platform || '';
+  const baseUrl = state.base_url || '';
+  try {
+    document.getElementById('eventTag').textContent = baseUrl ? new URL(baseUrl).hostname : (typeof platform === 'string' ? platform : '');
+  } catch (e) {
+    document.getElementById('eventTag').textContent = baseUrl || (typeof platform === 'string' ? platform : '');
+  }
+
+  // Live status
+  const inProgressList = challs.filter(c => c.status === 'in-progress');
+  const inProgress = inProgressList[0] || null;
+  document.getElementById('liveText').textContent = inProgress
+    ? `solving ${inProgress.name}${inProgressList.length > 1 ? ` (+${inProgressList.length - 1})` : ''}`
+    : state.pending_decision ? 'waiting for input' : 'idle';
+
+  // Metrics
+  const solved = challs.filter(c => c.status === 'solved');
+  const parked = challs.filter(c => c.status === 'parked');
+  const queued = challs.filter(c => c.status === 'unsolved');
+  const total = challs.filter(c => c.status !== 'withdrawn');
+
+  document.getElementById('mSolved').textContent = solved.length;
+  document.getElementById('mTotal').textContent = `/ ${total.length}`;
+  document.getElementById('mPoints').textContent = solved.reduce((s, c) => s + (c.value || 0), 0).toLocaleString();
+  document.getElementById('mPointsMax').textContent = `/ ${total.reduce((s, c) => s + (c.value || 0), 0).toLocaleString()}`;
+  document.getElementById('mParked').textContent = parked.length;
+  document.getElementById('mQueued').textContent = queued.length + inProgressList.length;
+
+  // New challenges count
+  const waves = state.waves || [];
+  const latestWave = waves.length > 1 ? waves[waves.length - 1] : null;
+  const newCount = latestWave ? latestWave.count : 0;
+  document.getElementById('mNew').textContent = latestWave && waves.length > 1 ? `${newCount} new` : '';
+
+  // Budget sidebar (hidden when no budget tracked)
+  const budgetSection = document.getElementById('budgetSection');
+  if (budget.global_steps) {
+    budgetSection.style.display = '';
+    const pct = Math.round((budget.steps_used || 0) / budget.global_steps * 100);
+    document.getElementById('budgetFill').style.width = pct + '%';
+    document.getElementById('budgetUsed').textContent = `${budget.steps_used || 0} used`;
+    document.getElementById('budgetLeft').textContent = `${(budget.global_steps || 0) - (budget.steps_used || 0)} left`;
+  } else {
+    budgetSection.style.display = 'none';
+  }
+
+  // Banners
+  const bannersEl = document.getElementById('banners');
+  let bannerHtml = '';
+  if (state.pending_decision) {
+    const d = state.pending_decision;
+    const typeLabel = (d.type || 'decision').replace(/_/g, ' ');
+    const timeStr = d.asked_at ? new Date(d.asked_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
+    bannerHtml += `<div class="banner banner-decision"><span class="pulse"></span><span class="decision-type">${esc(typeLabel)}</span><span class="decision-q">${esc(d.question || 'Waiting for your input in the terminal.')}</span><span class="decision-time">${esc(timeStr)}</span></div>`;
+  }
+
+  // Rapid fire banner
+  if (rf) {
+    if (rf.active) {
+      const endEpoch = (rf.started_at_epoch || 0) + (rf.time_budget_minutes || 0) * 60;
+      const now = Math.floor(Date.now() / 1000);
+      const remaining = Math.max(0, endEpoch - now);
+      const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const ss = String(remaining % 60).padStart(2, '0');
+      const rfSolved = rf.solved || 0;
+      const rfTotal = rf.challenge_count || 0;
+      const spm = rf.adaptive_spm || rf.steps_per_minute || 0;
+      const estBudget = spm > 0 ? Math.round((rf.time_budget_minutes || 0) * spm / Math.max(1, rfTotal)) : '?';
+
+      if (remaining > 0) {
+        bannerHtml += `<div class="banner banner-rf"><div class="rf-banner-inner"><span class="rf-pulse"></span><span class="rf-label">Rapid Fire</span><span class="rf-timer" id="rfTimer">${mm}:${ss}</span><span class="rf-stats">${rfSolved}/${rfTotal} solved</span><span class="rf-stats">Est. budget: ${estBudget} steps/chall</span></div></div>`;
+        // startRfTimer deferred until after bannersEl.innerHTML is set (below)
+      } else {
+        // Timer expired but state still says active
+        bannerHtml += `<div class="banner rf-ended"><div class="rf-banner-inner"><span class="rf-label">Rapid Fire Ended</span><span class="rf-stats">${rfSolved}/${rfTotal} solved, ${rf.parked || 0} parked</span></div></div>`;
+        stopRfTimer();
+      }
+    } else if (rf.ended_at) {
+      const rfSolved = rf.solved || 0;
+      const rfTotal = rf.challenge_count || 0;
+      const reason = rf.end_reason ? ` (${rf.end_reason})` : '';
+      bannerHtml += `<div class="banner rf-ended"><div class="rf-banner-inner"><span class="rf-label">Rapid Fire Ended</span><span class="rf-stats">${rfSolved}/${rfTotal} solved, ${rf.parked || 0} parked${esc(reason)}</span></div></div>`;
+      stopRfTimer();
+    }
+  } else {
+    stopRfTimer();
+  }
+
+  bannersEl.innerHTML = bannerHtml;
+
+  // Start rapid fire timer after DOM is updated
+  if (rf && rf.active) {
+    const endEpoch = (rf.started_at_epoch || 0) + (rf.time_budget_minutes || 0) * 60;
+    const now = Math.floor(Date.now() / 1000);
+    if (endEpoch - now > 0) startRfTimer(rf);
+  }
+
+  // Solvers sidebar
+  const solversSection = document.getElementById('solversSection');
+  if (multiSolver) {
+    solversSection.style.display = '';
+    let svHtml = '';
+    solvers.forEach(sv => {
+      const dotClass = sv.status === 'active' || sv.status === 'solving' ? 's-active'
+        : sv.status === 'idle' ? 's-idle' : 's-offline';
+      const challName = sv.current_challenge || '';
+      const truncChall = challName.length > 16 ? challName.slice(0, 16) + '...' : challName;
+      svHtml += `<div class="solver-row"><span class="solver-dot ${dotClass}"></span><span class="solver-name">${esc(sv.name || sv.id)}</span>`;
+      if (challName) svHtml += `<span class="solver-chall" title="${esc(challName)}">${esc(truncChall)}</span>`;
+      svHtml += `</div>`;
+    });
+    document.getElementById('solversList').innerHTML = svHtml;
+  } else {
+    solversSection.style.display = 'none';
+  }
+
+  // Tabs
+  const cats = {};
+  total.forEach(c => {
+    const cat = (c.category || 'misc').toLowerCase();
+    cats[cat] = (cats[cat] || 0) + 1;
+  });
+  const tabsEl = document.getElementById('tabs');
+  let tabHtml = `<div class="tab ${activeFilter === 'all' ? 'active' : ''}" data-filter="all">All <span class="ct">${total.length}</span></div>`;
+  Object.keys(cats).sort().forEach(cat => {
+    const displayName = origCatNames[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1));
+    tabHtml += `<div class="tab ${activeFilter === cat ? 'active' : ''}" data-filter="${cat}">${esc(displayName)} <span class="ct">${cats[cat]}</span></div>`;
+  });
+  tabsEl.innerHTML = tabHtml;
+  tabsEl.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      activeFilter = tab.dataset.filter;
+      render(state, true);
+    });
+  });
+
+  // Table sort
+  const tbody = document.getElementById('tbody');
+  const statusOrder = { 'in-progress': 0, solved: 1, parked: 2, unsolved: 3, unsolvable: 4, withdrawn: 5 };
+
+  document.querySelectorAll('.tbl th[data-sort]').forEach(th => {
+    const arrow = th.querySelector('.sort-arrow');
+    if (th.dataset.sort === sortCol) {
+      th.classList.add('sorted');
+      arrow.textContent = sortDir === 'asc' ? ' ▲' : ' ▼';
+    } else {
+      th.classList.remove('sorted');
+      arrow.textContent = '';
+    }
+  });
+  wireHeaders();
+
+  const sorted = [...challs].sort((a, b) => {
+    if (!sortCol) {
+      const sa = statusOrder[a.status] ?? 3;
+      const sb = statusOrder[b.status] ?? 3;
+      if (sa !== sb) return sa - sb;
+      return (a.value || 0) - (b.value || 0);
+    }
+    let va, vb;
+    switch (sortCol) {
+      case 'name':     va = (a.name||'').toLowerCase(); vb = (b.name||'').toLowerCase(); break;
+      case 'category': va = (a.category||'').toLowerCase(); vb = (b.category||'').toLowerCase(); break;
+      case 'points':   va = a.value||0; vb = b.value||0; break;
+      case 'solves':   va = a.solves||0; vb = b.solves||0; break;
+      case 'status':   va = statusOrder[a.status]??3; vb = statusOrder[b.status]??3; break;
+      case 'steps':    va = a.steps_used||0; vb = b.steps_used||0; break;
+      default:         va = 0; vb = 0;
+    }
+    const cmp = va < vb ? -1 : va > vb ? 1 : 0;
+    return sortDir === 'asc' ? cmp : -cmp;
+  });
+
+  const isNew = (c) => {
+    if (!latestWave || waves.length <= 1) return false;
+    return latestWave.ids && latestWave.ids.includes(c.id);
+  };
+
+  const isRfChallenge = (c) => {
+    if (!rf || !rf.active) return false;
+    if (rfChallengeIds.size > 0) return rfChallengeIds.has(c.id);
+    // If no explicit IDs, all challenges during active RF get the accent
+    return true;
+  };
+
+  // Search matching
+  const matchesSearch = (c) => {
+    if (!searchQuery) return true;
+    const name = (c.name || '').toLowerCase();
+    const cat = (c.category || '').toLowerCase();
+    const notes = Array.isArray(c.notes) ? c.notes.join(' ').toLowerCase() : typeof c.notes === 'string' ? c.notes.toLowerCase() : '';
+    return name.includes(searchQuery) || cat.includes(searchQuery) || notes.includes(searchQuery);
+  };
+
+  // Status filter matching
+  const matchesStatusFilter = (c) => {
+    if (activeStatusFilter === 'all') return true;
+    return c.status === activeStatusFilter;
+  };
+
+  let visibleCount = 0;
+  let totalForFilter = 0;
+  let html = '';
+  sorted.forEach(c => {
+    if (c.status === 'withdrawn') return;  // exclude withdrawn from display
+    const cat = (c.category || 'misc').toLowerCase();
+    if (activeFilter !== 'all' && cat !== activeFilter) return;
+    totalForFilter++;
+
+    if (!matchesStatusFilter(c)) return;
+    if (!matchesSearch(c)) return;
+    visibleCount++;
+
+    const isRf = isRfChallenge(c);
+    let rowClasses = [];
+    if (c.status === 'in-progress') rowClasses.push('row-active');
+    else if (isNew(c)) rowClasses.push('row-new');
+    if (isRf) rowClasses.push('row-rf');
+    const rowClass = rowClasses.length ? ` class="${rowClasses.join(' ')}"` : '';
+
+    // Determine badge class and text based on solved_by
+    let badgeClass, badgeText;
+    if (c.status === 'solved' && c.solved_by === 'teammate') {
+      badgeClass = 'b-teammate';
+      badgeText = 'Teammate';
+    } else if (c.status === 'solved' && c.solved_by === 'external') {
+      badgeClass = 'b-external';
+      badgeText = 'External';
+    } else {
+      badgeClass = {
+        'solved': 'b-solved', 'in-progress': 'b-solving', 'parked': 'b-parked',
+        'unsolved': 'b-queued', 'unsolvable': 'b-unsolvable', 'withdrawn': 'b-withdrawn'
+      }[c.status] || 'b-queued';
+      badgeText = c.status === 'in-progress' ? 'Solving' : c.status === 'unsolved' && isNew(c) ? 'New' : c.status.charAt(0).toUpperCase() + c.status.slice(1);
+      if (isNew(c) && c.status === 'unsolved') badgeClass = 'b-new';
+    }
+
+    // Solver badge (only when multi-solver and challenge is locked)
+    let solverBadgeHtml = '';
+    if (multiSolver && c.locked_by && solverMap[c.locked_by]) {
+      const solverName = solverMap[c.locked_by].name || c.locked_by;
+      const initials = solverName.slice(0, 2);
+      solverBadgeHtml = `<span class="solver-badge" title="${esc(solverName)}">${esc(initials)}</span>`;
+    }
+
+    const steps = c.status === 'in-progress'
+      ? `${c.steps_used || 0}/${c.step_budget || 25}`
+      : c.steps_used > 0
+        ? c.status === 'parked' ? `${c.steps_used}/${c.step_budget || 25}` : `${c.steps_used}`
+        : '';
+
+    // Truncate long names
+    const displayName = c.name && c.name.length > NAME_TRUNCATE ? c.name.slice(0, NAME_TRUNCATE) + '...' : (c.name || '');
+    const nameTitle = c.name && c.name.length > NAME_TRUNCATE ? ` title="${esc(c.name)}"` : '';
+
+    html += `<tr${rowClass} data-cat="${cat}">`;
+    html += `<td class="c-name"${nameTitle}>${esc(displayName)}</td>`;
+    html += `<td class="c-cat">${esc(c.category || '')}</td>`;
+    html += `<td class="c-pts">${c.value || 0}</td>`;
+    html += `<td class="c-solves">${c.solves ?? ''}</td>`;
+    html += `<td><span class="badge ${badgeClass}">${badgeText}</span>${solverBadgeHtml}</td>`;
+    html += `<td class="c-steps">${steps}</td>`;
+    html += `</tr>`;
+  });
+  tbody.innerHTML = html;
+  document.getElementById('emptyState').style.display = challs.length ? 'none' : 'block';
+
+  // Showing count
+  const showingEl = document.getElementById('showingCount');
+  if (challs.length > 0 && (searchQuery || activeStatusFilter !== 'all' || activeFilter !== 'all')) {
+    showingEl.textContent = `showing ${visibleCount}/${totalForFilter}`;
+  } else if (challs.length > 0) {
+    showingEl.textContent = `showing ${visibleCount}/${total.length}`;
+  } else {
+    showingEl.textContent = '';
+  }
+
+  // Category bars (preserve original casing)
+  const catBarsEl = document.getElementById('catBars');
+  let catHtml = '';
+  Object.keys(cats).sort().forEach(cat => {
+    const displayName = origCatNames[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1));
+    const catChalls = challs.filter(c => (c.category || '').toLowerCase() === cat);
+    const catSolved = catChalls.filter(c => c.status === 'solved').length;
+    const catTotal = catChalls.filter(c => c.status !== 'withdrawn').length;
+    const pct = catTotal ? Math.round(catSolved / catTotal * 100) : 0;
+    catHtml += `<div class="cat-row"><span class="cat-label">${esc(displayName)}</span><div class="cat-bar-bg"><div class="cat-bar" style="width:${pct}%"></div></div><span class="cat-count">${catSolved}/${catTotal}</span></div>`;
+  });
+  catBarsEl.innerHTML = catHtml;
+
+  // Hints (parked challenges that mention hint)
+  const hintCandidates = parked.filter(c => c.parked_reason && typeof c.parked_reason === 'string' && c.parked_reason.toLowerCase().includes('hint'));
+  const hintSection = document.getElementById('hintSection');
+  if (hintCandidates.length) {
+    hintSection.style.display = '';
+    document.getElementById('hintCount').textContent = hintCandidates.length;
+    let hintHtml = '';
+    hintCandidates.forEach(c => {
+      hintHtml += `<div class="hint-box"><h5>${esc(c.name)} <span style="font-weight:400;color:var(--text-3)">${c.value}pts ${c.category}</span></h5><p>${esc(c.parked_reason)}</p></div>`;
+    });
+    document.getElementById('hintList').innerHTML = hintHtml;
+  } else {
+    hintSection.style.display = 'none';
+  }
+}
+
+// --- ACTIVITY FEED ---
+function renderFeed() {
+  const feedEl = document.getElementById('feed');
+  if (!events.length) return;
+
+  const typeClasses = { flag: 'f-flag', park: 'f-park', start: 'f-start', wave: 'f-wave', decision: 'f-decision', info: 'f-info', external_solve: 'f-flag', solver: 'f-info', rapid_fire: 'f-wave' };
+  const typeLabels = { flag: 'Flag', park: 'Parked', start: 'Started', wave: 'Wave', decision: 'Input needed', info: 'Update', external_solve: 'Ext. Solve', solver: 'Solver', rapid_fire: 'Rapid Fire' };
+
+  let html = '';
+  [...events].reverse().forEach(ev => {
+    const cls = typeClasses[ev.type] || 'f-info';
+    const label = typeLabels[ev.type] || ev.type;
+    const chall = ev.challenge ? ` ${ev.challenge}` : '';
+
+    html += `<div class="feed-item">`;
+    html += `<span class="feed-ts">${esc(ev.time || '')}</span>`;
+    html += `<span class="${cls}">${esc(label)}</span>`;
+    html += `${esc(chall)}`;
+    if (ev.text) {
+      if (ev.type === 'park') html += `: ${esc(ev.text)}`;
+      else if (ev.type === 'flag') html += ` ${esc(ev.text)}`;
+      else if (ev.type === 'wave') html += ` ${esc(ev.text)}`;
+      else html += ` ${esc(ev.text)}`;
+    }
+    html += `</div>`;
+  });
+  feedEl.innerHTML = html;
+  filterFeed();
+}
+
+// Wire feed search
+let feedSearchQuery = '';
+document.getElementById('feedSearch').addEventListener('keyup', function() {
+  feedSearchQuery = this.value.trim().toLowerCase();
+  filterFeed();
+});
+
+function filterFeed() {
+  const items = document.querySelectorAll('#feed .feed-item');
+  items.forEach(item => {
+    if (!feedSearchQuery) {
+      item.classList.remove('feed-hidden');
+    } else {
+      const text = item.textContent.toLowerCase();
+      item.classList.toggle('feed-hidden', !text.includes(feedSearchQuery));
+    }
+  });
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+poll();  // first poll chains subsequent polls via setTimeout
+</script>
+</body>
+</html>

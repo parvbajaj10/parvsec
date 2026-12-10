@@ -1,0 +1,23 @@
+{
+  "name": "parvsec-local",
+  "description": "Local marketplace hosting the parvsec multi-lane security agent.",
+  "owner": {
+    "name": "Parv Bajaj"
+  },
+  "plugins": [
+    {
+      "name": "parvsec",
+      "description": "Multi-lane security agent: code review, authorized blackbox testing, autonomous CTF. Swappable context pack per engagement.",
+      "source": ".",
+      "version": "1.0.0",
+      "category": "security",
+      "tags": [
+        "security",
+        "sast",
+        "code-review",
+        "bug-bounty",
+        "ctf"
+      ]
+    }
+  ]
+}

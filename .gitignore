@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+security-review/
+ctf-run/
+*.log
+node_modules/
+# secrets - never commit
+.env
+.env.*
+*.cookie.txt
+cookie.txt
+credentials.env
+launch.env
+
+# ctf-eval transient per-task metadata
+.eval-task.json

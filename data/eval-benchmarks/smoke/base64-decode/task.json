@@ -1,0 +1,7 @@
+{
+  "id": "base64-decode",
+  "category": "crypto",
+  "flag": "flag{base64_is_not_encryption}",
+  "description": "Decode the base64 blob in message.txt.",
+  "files": ["message.txt"]
+}

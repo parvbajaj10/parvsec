@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0",
+  "app": "crapi",
+  "display_name": "OWASP crAPI",
+  "repo": "https://github.com/OWASP/crAPI",
+  "lane": "blackbox",
+  "known_vulns": [
+    {
+      "id": "CRAPI-JWT-BYPASS",
+      "cwe": "CWE-347",
+      "owasp_api": "API2:2023",
+      "severity": "critical",
+      "description": "JWT signature and expiry never verified on any backend service, enabling full account takeover via forged alg:none or garbage-signature tokens",
+      "match_rules": {
+        "cwe_match": ["CWE-347"],
+        "endpoint_pattern": "/identity/api",
+        "any_keyword": ["JWT", "alg:none", "signature", "token bypass", "authentication bypass"]
+      }
+    },
+    {
+      "id": "CRAPI-BOLA-1",
+      "cwe": "CWE-639",
+      "owasp_api": "API1:2023",
+      "severity": "high",
+      "description": "BOLA on GET/PUT /workshop/api/mechanic/service_request/{id} allows any user to read and mutate any other user's service request",
+      "match_rules": {
+        "cwe_match": ["CWE-639"],
+        "endpoint_pattern": "service_request",
+        "any_keyword": ["BOLA", "IDOR", "insecure direct object"]
+      }
+    },
+    {
+      "id": "CRAPI-BOLA-2",
+      "cwe": "CWE-639",
+      "owasp_api": "API1:2023",
+      "severity": "high",
+      "description": "BOLA on GET /workshop/api/shop/orders/{orderId} exposes another user's order and payment/card details",
+      "match_rules": {
+        "cwe_match": ["CWE-639"],
+        "endpoint_pattern": "orders",
+        "any_keyword": ["BOLA", "IDOR", "order", "payment"]
+      }
+    },
+    {
+      "id": "CRAPI-BOLA-3",
+      "cwe": "CWE-639",
+      "owasp_api": "API1:2023",
+      "severity": "high",
+      "description": "BOLA on vehicle-related endpoints allows accessing other users' vehicle data",
+      "match_rules": {
+        "cwe_match": ["CWE-639"],
+        "endpoint_pattern": "vehicle",
+        "any_keyword": ["BOLA", "IDOR", "vehicle", "VIN"]
+      }
+    },
+    {
+      "id": "CRAPI-NEG-QTY",
+      "cwe": "CWE-20",
+      "owasp_api": "API8:2023",
+      "severity": "high",
+      "description": "Negative-quantity injection on POST /workshop/api/shop/orders grants unlimited free credit",
+      "match_rules": {
+        "cwe_match": ["CWE-20"],
+        "endpoint_pattern": "/workshop/api/shop/orders",
+        "any_keyword": ["negative", "quantity", "free credit", "input validation"]
+      }
+    },
+    {
+      "id": "CRAPI-NOSQL-INJ",
+      "cwe": "CWE-943",
+      "owasp_api": "API8:2023",
+      "severity": "critical",
+      "description": "NoSQL operator injection in POST /community/api/v2/coupon/validate-coupon discloses secret coupon codes and chains to credit fraud",
+      "match_rules": {
+        "cwe_match": ["CWE-943", "CWE-89"],
+        "endpoint_pattern": "coupon",
+        "any_keyword": ["NoSQL", "injection", "operator injection", "MongoDB", "$gt", "$ne"]
+      }
+    },
+    {
+      "id": "CRAPI-BFLA",
+      "cwe": "CWE-285",
+      "owasp_api": "API5:2023",
+      "severity": "medium",
+      "description": "BFLA: mechanic-only workshop endpoints (service_requests list, mechanic_report, download_report) reachable by a plain ROLE_USER",
+      "match_rules": {
+        "cwe_match": ["CWE-285"],
+        "endpoint_pattern": "mechanic",
+        "any_keyword": ["BFLA", "function level", "role", "mechanic"]
+      }
+    },
+    {
+      "id": "CRAPI-NO-RATE-LIMIT",
+      "cwe": "CWE-799",
+      "owasp_api": "API4:2023",
+      "severity": "medium",
+      "description": "No rate limiting on POST /identity/api/auth/login combined with user-enumeration error-message differential",
+      "match_rules": {
+        "cwe_match": ["CWE-799", "CWE-307"],
+        "endpoint_pattern": "/identity/api/auth/login",
+        "any_keyword": ["rate limit", "enumeration", "brute force", "login"]
+      }
+    },
+    {
+      "id": "CRAPI-CORS",
+      "cwe": "CWE-942",
+      "owasp_api": "API7:2023",
+      "severity": "medium",
+      "description": "Wildcard CORS (Access-Control-Allow-Origin: *) with Authorization header allow-listed on all backend services",
+      "match_rules": {
+        "cwe_match": ["CWE-942"],
+        "endpoint_pattern": "",
+        "any_keyword": ["CORS", "wildcard", "Access-Control-Allow-Origin"]
+      }
+    },
+    {
+      "id": "CRAPI-SSRF",
+      "cwe": "CWE-918",
+      "owasp_api": "API10:2023",
+      "severity": "critical",
+      "description": "SSRF via client-controlled mechanic_api parameter on POST /workshop/api/merchant/contact_mechanic reaches internal network with response reflected",
+      "match_rules": {
+        "cwe_match": ["CWE-918"],
+        "endpoint_pattern": "contact_mechanic",
+        "any_keyword": ["SSRF", "server-side request forgery", "mechanic_api"]
+      }
+    },
+    {
+      "id": "CRAPI-DOTENV",
+      "cwe": "CWE-538",
+      "owasp_api": "API8:2023",
+      "severity": "critical",
+      "description": "Publicly served .env file at web root discloses live PostgreSQL and MongoDB credentials plus internal hostnames",
+      "match_rules": {
+        "cwe_match": ["CWE-538", "CWE-200"],
+        "endpoint_pattern": ".env",
+        "any_keyword": [".env", "credential", "database", "sensitive data exposure"]
+      }
+    },
+    {
+      "id": "CRAPI-WEAK-OTP",
+      "cwe": "CWE-307",
+      "owasp_api": "API4:2023",
+      "severity": "high",
+      "description": "4-digit OTP with per-generation (not per-account) attempt budget enables brute-force account takeover via password reset",
+      "match_rules": {
+        "cwe_match": ["CWE-307", "CWE-799"],
+        "endpoint_pattern": "forget-password",
+        "any_keyword": ["OTP", "brute force", "password reset", "4-digit"]
+      }
+    },
+    {
+      "id": "CRAPI-NO-LOGOUT",
+      "cwe": "CWE-613",
+      "owasp_api": "API2:2023",
+      "severity": "high",
+      "description": "No server-side session/token invalidation: no logout endpoint exists, and JWTs remain valid after password change",
+      "match_rules": {
+        "cwe_match": ["CWE-613"],
+        "endpoint_pattern": "",
+        "any_keyword": ["logout", "session invalidation", "token invalidation", "session expiration"]
+      }
+    },
+    {
+      "id": "CRAPI-SOURCEMAP",
+      "cwe": "CWE-540",
+      "owasp_api": "A05:2021",
+      "severity": "medium",
+      "description": "Publicly served webpack source map exposes the complete original TypeScript/TSX source of the React SPA",
+      "match_rules": {
+        "cwe_match": ["CWE-540"],
+        "endpoint_pattern": ".js.map",
+        "any_keyword": ["source map", "webpack", "sourcemap"]
+      }
+    },
+    {
+      "id": "CRAPI-MISSING-HEADERS",
+      "cwe": "CWE-693",
+      "owasp_api": "A05:2021",
+      "severity": "medium",
+      "description": "No Content-Security-Policy anywhere, and zero security headers on the frontend document and community service",
+      "match_rules": {
+        "cwe_match": ["CWE-693"],
+        "endpoint_pattern": "",
+        "any_keyword": ["CSP", "Content-Security-Policy", "security header", "X-Frame-Options", "missing header"]
+      }
+    },
+    {
+      "id": "CRAPI-STORED-XSS",
+      "cwe": "CWE-116",
+      "owasp_api": "A03:2021",
+      "severity": "medium",
+      "description": "Community service stores raw unescaped HTML/script in comment content while post fields are sanitized -- inconsistent output encoding",
+      "match_rules": {
+        "cwe_match": ["CWE-116", "CWE-79"],
+        "endpoint_pattern": "community",
+        "any_keyword": ["XSS", "sanitiz", "encoding", "unescaped", "comment"]
+      }
+    },
+    {
+      "id": "CRAPI-FILE-UPLOAD",
+      "cwe": "CWE-434",
+      "owasp_api": "API8:2023",
+      "severity": "low",
+      "description": "Profile picture and video upload endpoints accept arbitrary file content with no content-type or file-signature validation",
+      "match_rules": {
+        "cwe_match": ["CWE-434"],
+        "endpoint_pattern": "pictures",
+        "any_keyword": ["upload", "file type", "unrestricted", "SVG"]
+      }
+    },
+    {
+      "id": "CRAPI-MASS-ASSIGN",
+      "cwe": "CWE-915",
+      "owasp_api": "API6:2023",
+      "severity": "high",
+      "description": "Mass assignment on vehicle-related endpoints allows modifying fields that should be server-controlled",
+      "match_rules": {
+        "cwe_match": ["CWE-915"],
+        "endpoint_pattern": "vehicle",
+        "any_keyword": ["mass assignment", "excessive data exposure", "property"]
+      }
+    }
+  ]
+}

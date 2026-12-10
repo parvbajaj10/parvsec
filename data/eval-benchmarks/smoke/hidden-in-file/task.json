@@ -1,0 +1,7 @@
+{
+  "id": "hidden-in-file",
+  "category": "forensics",
+  "flag": "flag{strings_finds_everything}",
+  "description": "The flag is a plaintext string somewhere in blob.bin.",
+  "files": ["blob.bin"]
+}

@@ -1,0 +1,68 @@
+---
+description: >-
+  Security review methodology and finding format standards. Apply when
+  reviewing code for security vulnerabilities or writing security findings.
+alwaysApply: true
+---
+
+# Security Review Standards
+
+When reviewing code for security, follow these standards to produce consistent, actionable findings.
+
+## Methodology: Source-to-Sink Analysis
+
+Every finding must trace a complete data flow:
+
+1. **Source** - Where does attacker-controlled input enter?
+   - HTTP request parameters, body, headers
+   - File uploads, message queue payloads
+   - Environment-controlled data that can be influenced
+
+2. **Propagation** - How does the input flow through the code?
+   - Method calls, variable assignments, transformations
+   - Cross-file and cross-module flows
+   - Data persistence and retrieval
+
+3. **Sink** - Where does the input reach a dangerous operation?
+   - Database queries, command execution, file operations
+   - Template rendering, HTTP responses, redirects
+   - Cryptographic operations, authentication decisions
+
+4. **Protection Check** - Are there sanitizers or validators in the path?
+   - Framework-provided protections (parameterized queries, auto-escaping)
+   - Explicit validation, allowlisting, encoding
+   - WAF or API gateway filtering
+
+## Finding Quality Bar
+
+Every reported finding MUST include:
+
+- Specific title (not "SQL Injection" but "SQL Injection in UserController.search via unsanitized `query` parameter")
+- CWE identifier
+- Severity with justification
+- Confidence level
+- Source with file:line
+- Sink with file:line
+- Propagation chain
+- Analysis of existing protections
+- Exploit scenario
+- Tailored remediation (for this specific code, not generic advice)
+
+## Severity Classification
+
+| Severity | Criteria | Examples |
+|:---------|:---------|:---------|
+| Critical | Remote code execution, auth bypass, full data breach | RCE, admin auth bypass, DB dump |
+| High | Data theft, privilege escalation, injection with impact | SQLi, SSRF to internal, stored XSS on auth pages, IDOR on financial data |
+| Medium | Limited data access, client-side attacks, CSRF | Reflected XSS, CSRF, info disclosure of internals |
+| Low | Defense-in-depth, minor leakage | Missing headers, verbose errors, minor info leak |
+| Informational | Best practice, code quality | Deprecated crypto for non-security use, code smell |
+
+## False Positive Prevention
+
+Before reporting, verify:
+- [ ] Attacker-controlled input actually exists
+- [ ] The sink is reachable during normal execution
+- [ ] Framework protections don't neutralize the vector
+- [ ] The finding is practical, not merely theoretical
+- [ ] An engineer would agree this is a real issue

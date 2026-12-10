@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://parvsec/schemas/engagement-blackboard.schema.json",
+  "title": "parvsec engagement blackboard",
+  "description": "Shared, live reasoning state for one engagement. Holds the attack surface, captured-artifact REFERENCES (never raw secrets), verified primitives with the capabilities they grant/require, open hypotheses, and composed multi-step chains. The compose step links a primitive that GRANTS a capability to one that REQUIRES it - this is how isolated findings become advanced chains.",
+  "type": "object",
+  "required": ["engagement", "primitives", "hypotheses", "chains"],
+  "additionalProperties": true,
+  "properties": {
+    "engagement": {"type": "string"},
+    "lane": {"type": "string", "enum": ["code", "blackbox", "ctf", "hybrid"]},
+    "updated": {"type": "string"},
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url"],
+        "additionalProperties": true,
+        "properties": {
+          "method": {"type": "string"},
+          "url": {"type": "string"},
+          "auth": {"type": "string"},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "artifacts": {
+      "description": "Captured artifacts as REFERENCES only - a location/handle, never the raw secret value.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "ref"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string", "enum": ["token", "cookie", "id", "file", "credential", "other"]},
+          "ref": {"type": "string", "description": "where it lives (env var name, cookie-jar path, blackboard key) - NOT the value"},
+          "scope": {"type": "string"}
+        }
+      }
+    },
+    "primitives": {
+      "description": "A verified (or hypothesised) capability the attacker holds.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "class", "summary", "grants"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "class": {"type": "string", "description": "vuln class or capability class, e.g. SSRF, IDOR, auth-bypass"},
+          "summary": {"type": "string"},
+          "grants": {"type": "array", "items": {"type": "string"}, "description": "capability tags this primitive yields, e.g. internal-http-egress, admin-session, arbitrary-file-read"},
+          "requires": {"type": "array", "items": {"type": "string"}, "description": "capability tags needed to use it, e.g. authenticated-user, internal-http-egress"},
+          "evidence_ref": {"type": "string", "description": "finding_id / poc-verification key / http-evidence file"},
+          "verified": {"type": "boolean"},
+          "confidence": {"type": "string", "enum": ["high", "medium", "low", "lead"]}
+        }
+      }
+    },
+    "hypotheses": {
+      "description": "Open leads to test - not yet facts.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "statement"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "statement": {"type": "string"},
+          "class": {"type": "string"},
+          "confidence": {"type": "string", "enum": ["high", "medium", "low", "lead"]},
+          "next_action": {"type": "string"},
+          "status": {"type": "string", "enum": ["open", "confirmed", "refuted", "parked"]}
+        }
+      }
+    },
+    "chains": {
+      "description": "Composed multi-step attack paths linking primitives.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "steps"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "steps": {"type": "array", "items": {"type": "string"}, "description": "ordered primitive ids"},
+          "impact": {"type": "string"},
+          "verified": {"type": "boolean"},
+          "auto_composed": {"type": "boolean", "description": "true if produced by blackboard.py compose"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "parvsec/pattern-activation-summary.schema.json",
+  "title": "parvsec pattern-activation-summary.json",
+  "type": "object",
+  "required": ["produced_at", "output_dir", "expected_reviewers", "reviewers_with_records",
+               "missing_reviewers", "invalid_records", "loaded_patterns", "failed_patterns"],
+  "properties": {
+    "produced_at": {"type": "string"},
+    "output_dir": {"type": "string"},
+    "activation_dir": {"type": "string"},
+    "expected_reviewers": {"type": "array", "items": {"type": "string"}},
+    "reviewers_with_records": {"type": "array", "items": {"type": "string"}},
+    "missing_reviewers": {"type": "array", "items": {"type": "string"}},
+    "invalid_records": {"type": "array"},
+    "loaded_patterns": {"type": "array"},
+    "failed_patterns": {"type": "array"}
+  }
+}

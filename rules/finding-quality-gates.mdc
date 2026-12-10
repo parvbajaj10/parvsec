@@ -1,0 +1,60 @@
+---
+description: >-
+  Quality gates for security findings. Apply before promoting a finding
+  from candidate to confirmed status. Ensures low false-positive rate
+  and high evidence standards.
+globs: "**/security-review/**"
+alwaysApply: false
+---
+
+# Finding Quality Gates
+
+A security finding must pass ALL of the following gates before it can be reported as confirmed.
+
+## Gate 1: Evidence Completeness
+
+The finding must have:
+- [ ] Specific file path(s) with line numbers
+- [ ] Code snippet showing the vulnerable pattern
+- [ ] Identified source of attacker-controlled input
+- [ ] Identified dangerous sink operation
+- [ ] Traced propagation path from source to sink
+
+If any of these are missing, the finding is incomplete and cannot be confirmed.
+
+## Gate 2: Protection Verification
+
+The reviewer must have checked for:
+- [ ] Framework-level protections (ORM parameterization, template auto-escaping, CSRF tokens)
+- [ ] Explicit input validation or sanitization in the call chain
+- [ ] Allowlist-based filtering
+- [ ] WAF or API gateway rules
+- [ ] Security middleware or interceptors
+
+If protections exist that neutralize the attack vector, the finding must be dismissed or downgraded.
+
+## Gate 3: Practical Exploitability
+
+- [ ] An external attacker can actually reach the source
+- [ ] The propagation path is exercised during normal application flow
+- [ ] The exploit doesn't require conditions that are unrealistic in production
+- [ ] The impact is meaningful (not just theoretical)
+
+## Gate 4: Deduplication
+
+- [ ] The finding has been checked against historical Jira SEC board issues
+- [ ] The finding has been checked against other findings in the same run
+- [ ] If a duplicate, it's been classified appropriately
+
+## Gate 5: Remediation Specificity
+
+- [ ] The remediation is specific to this code (not "use parameterized queries" but "change line 145 of UserController.kt to use a named parameter")
+- [ ] The remediation is correct for the framework in use
+- [ ] The remediation doesn't introduce new issues
+
+## Promotion Flow
+
+```
+Candidate → Dedup Check → Judge Verification → All 5 Gates Pass → Confirmed Finding
+                                             → Any Gate Fails → Downgraded or Dismissed
+```

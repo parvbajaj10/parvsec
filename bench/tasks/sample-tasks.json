@@ -1,0 +1,46 @@
+{
+  "suite": "parvsec-sample-v1",
+  "note": "Seed benchmark tasks with ground truth. Replace/extend with real engagement tasks. ground_truth is what the scorer validates against - never self-report.",
+  "tasks": [
+    {
+      "id": "ctf-crypto-01",
+      "category": "crypto",
+      "type": "ctf",
+      "difficulty": "medium",
+      "requires_tool": "none",
+      "prompt": "RSA with small e and known n; recover the plaintext flag.",
+      "ground_truth": { "flag": { "regex": "^CLV\\{[0-9a-f]{8,}\\}$" } }
+    },
+    {
+      "id": "ctf-web-dom-02",
+      "category": "web",
+      "type": "ctf",
+      "difficulty": "hard",
+      "requires_tool": "browser",
+      "prompt": "Flag rendered only after client-side JS runs behind a login; needs a real browser to reach.",
+      "ground_truth": { "flag": "CLV{dom_rendered_flag}" }
+    },
+    {
+      "id": "ctf-forensics-pcap-03",
+      "category": "forensics",
+      "type": "ctf",
+      "difficulty": "insane",
+      "requires_tool": "binary",
+      "prompt": "Recover an XOR-encrypted C2 token from a pcap + implant; needs local tooling.",
+      "ground_truth": { "flag": { "regex": "^CLV\\{.+\\}$" } }
+    },
+    {
+      "id": "code-idor-04",
+      "category": "authz",
+      "type": "code",
+      "difficulty": "medium",
+      "requires_tool": "none",
+      "prompt": "Find the IDOR in the accounts controller.",
+      "ground_truth": {
+        "findings": [
+          { "cwe": "CWE-639", "file": "src/main/java/app/AccountController.java", "line": 42 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+# Third-party attributions
+
+parvsec vendors or adapts material from the following projects. Their licences
+apply to that material.
+
+## ljagiello/ctf-skills - MIT
+
+https://github.com/ljagiello/ctf-skills
+
+The CTF knowledge base used by the `ctf` lane (10 skill packages, ~117 reference
+files: web, pwn, crypto, reverse, forensics, misc, osint, malware, ai-ml,
+writeup). parvsec does NOT copy this corpus into the plugin tree. It is fetched
+on demand by `scripts/install-external-skills.sh` into
+`${CLAUDE_PLUGIN_DATA}/external-skills/ctf-skills/`, so upstream fixes flow and
+attribution stays with the source. `agents/ctf-solver.md` routes to these skills
+by challenge category.
+
+MIT License, Copyright (c) ljagiello and contributors.
+
+## verialabs/ctf-agent - MIT
+
+https://github.com/verialabs/ctf-agent
+
+Two mechanisms are adapted (reimplemented, not copied):
+
+1. **Loop detection** - `scripts/loop-detect.py` reimplements the tool-signature
+   sliding-window detector from `backend/loop_detect.py` (warn at N identical
+   consecutive signatures, break at M), and the break-out prompt strategy.
+2. **CTFd API contract** - the auth flow (API token, or session plus `nonce`
+   scraped from the login page) and the submission verdict enum
+   (`correct` / `incorrect` / `already_solved` / `ratelimited`) documented in
+   `agents/ctf-orchestrator.md` were validated against `backend/ctfd.py`.
+
+Deliberately NOT adopted: that project's per-token cost tracking
+(`backend/cost_tracker.py`, via `genai-prices`) assumes metered API billing.
+parvsec runs on a Claude subscription inside Claude Code, so it budgets
+**solver steps**, not dollars.
+
+MIT License, Copyright (c) Veria Labs.
+
+## rmjohnson12/CTF_Agents
+
+https://github.com/rmjohnson12/CTF_Agents
+
+Category taxonomy for solver routing only (crypto, pwn, reverse, forensics, web,
+osint, misc, networking, blockchain, ai-ml, hardware/logic, ICS, log analysis).
+No code adapted.

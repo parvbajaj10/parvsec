@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "parvsec/judge-verdicts.schema.json",
+  "title": "parvsec judge-verdicts.json",
+  "type": "object",
+  "required": ["verdicts"],
+  "properties": {
+    "judged_at": {"type": "string"},
+    "summary": {"type": "object"},
+    "metadata": {"type": "object"},
+    "threat_context_used": {"type": "boolean"},
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["finding_id", "verdict", "technical_severity", "operational_priority", "confidence"],
+        "properties": {
+          "finding_id": {"type": "string"},
+          "reviewer_original_id": {"type": "string"},
+          "finding_file": {"type": "string"},
+          "verdict": {"type": "string", "enum": ["confirmed", "downgraded", "dismissed", "needs-investigation"]},
+          "technical_severity": {"type": "string", "enum": ["critical", "high", "medium", "low", "informational"]},
+          "operational_priority": {"type": "string", "enum": ["live_incident", "recent_incident", "recurring_fix_failure", "recurring_pattern", "novel"]},
+          "merged_priority": {"type": "string", "enum": ["critical", "high", "medium", "low", "informational"]},
+          "confidence": {"type": "string", "enum": ["high", "medium", "low", "lead"]},
+          "reasoning": {"type": "string"}
+        }
+      }
+    }
+  }
+}

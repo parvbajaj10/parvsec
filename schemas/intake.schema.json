@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "parvsec/intake.schema.json",
+  "title": "parvsec intake.json",
+  "description": "Machine-readable twin of INTAKE.md. Every boolean must be set by the end of Phase 7 - no pending allowed.",
+  "type": "object",
+  "required": [
+    "schema_version", "repo", "scan_mode", "scan_date",
+    "orchestrator_mode", "threat_context_ok", "history_cache_hit",
+    "pattern_audit_ok", "reviewers_ok", "evidence_verified_count",
+    "evidence_quarantined_count", "partial_scan",
+    "plugin_root", "plugin_data_dir", "parvsec_version"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "repo": {"type": "string", "minLength": 1},
+    "repo_path": {"type": "string"},
+    "scan_mode": {"type": "string", "enum": ["full-repo", "pr-diff", "directory", "multi-repo", "path", "re-evaluate"]},
+    "scan_date": {"type": "string"},
+    "parvsec_version": {"type": "string"},
+    "plugin_root": {"type": "string", "minLength": 1},
+    "plugin_data_dir": {"type": "string", "minLength": 1},
+    "orchestrator_mode": {"type": "string", "enum": ["sub-agent", "inline-single-agent"]},
+    "threat_context_mode": {"type": ["string", "null"], "enum": ["auto", "refresh", "load", "off", null]},
+    "threat_context_ok": {"type": "boolean"},
+    "history_mode": {"type": ["string", "null"], "enum": ["cache-only", "off", null]},
+    "history_cache_hit": {"type": "boolean"},
+    "cache_timestamp": {"type": ["string", "null"]},
+    "cache_dir": {"type": "string"},
+    "pattern_audit_ok": {"type": "boolean"},
+    "patterns_loaded": {"type": "array", "items": {"type": "string"}},
+    "patterns_failed": {"type": "array", "items": {"type": "string"}},
+    "reviewers_planned": {"type": "array", "items": {"type": "string"}},
+    "reviewers_completed": {"type": "array", "items": {"type": "string"}},
+    "reviewers_skipped": {"type": "array", "items": {"type": "string"}},
+    "reviewers_failed": {"type": "array", "items": {"type": "string"}},
+    "reviewers_ok": {"type": "boolean"},
+    "evidence_verified_count": {
+      "description": "Count of findings whose source/sink snippets verify-evidence.py confirmed exist as literal substrings at the cited lines. ANCHOR verification only - does not prove the bug is real, exploitable, or correctly classified. See findings_validated_count for the semantic verdict count.",
+      "type": "integer", "minimum": 0
+    },
+    "evidence_quarantined_count": {"type": "integer", "minimum": 0},
+    "findings_validated_count": {
+      "description": "Count of findings whose verdict (set by finding-judge after the 6/8-check verification gate) is `confirmed`. SEMANTIC validation: the bug is real, exploitable, and severity-appropriate. Distinct from evidence_verified_count which is anchor verification only. Null until the judge phase writes back - emit-intake-json defaults to null when --findings-validated isn't supplied.",
+      "type": ["integer", "null"], "minimum": 0
+    },
+    "run_id": {
+      "description": "UUID assigned at scan start. All artefacts produced by this run carry this id; namespaced files (e.g. for path-scope scans sharing a security-review/ directory) use `<run_id>-<canonical>` to avoid clobbering prior runs.",
+      "type": "string"
+    },
+    "partial_scan": {"type": "boolean"},
+    "degradation_flags": {"type": "array", "items": {"type": "string"}},
+    "history_cache_hash": {"type": ["string", "null"]},
+    "accepted_risk_hash": {"type": ["string", "null"]},
+    "threat_context_hash": {"type": ["string", "null"]},
+    "iteration": {"type": "integer", "minimum": 1},
+    "non_interactive": {"type": ["boolean", "null"]}
+  }
+}

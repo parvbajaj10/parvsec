@@ -1,0 +1,15 @@
+# Denylist for scripts/self-check.py.
+#
+# Each line: <regex><TAB><why it must not reappear>
+# These are strings from earlier names of this plugin and from the codebase it
+# was derived from. Their reappearance in agents/ or skills/ means a rename
+# missed a caller, so the audit fails the build on any match.
+#
+# Add a line whenever you rename something; that is what stops the next
+# refactor leaving residue behind.
+org-skill	former term; now pattern
+AUTO-TRIGGER	former prompt section; now PATTERN DISCOVERY
+loaded_skills|missing_skills|failed_skills	former activation fields; now *_patterns
+jira-cache|jira_cache|JIRA_CACHE	former cache name; now history-cache
+check-org-skill-wiring|summarize-org-skill-activations	former script names
+sync-jira-findings|pull-org-context|generate-internal-skills	former skill names

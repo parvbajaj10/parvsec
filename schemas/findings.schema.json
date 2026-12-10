@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "parvsec/findings.schema.json",
+  "title": "parvsec findings.json",
+  "type": "object",
+  "required": ["metadata", "findings"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "metadata": {
+      "type": "object",
+      "required": ["repo", "scan_date", "scan_scope"],
+      "properties": {
+        "repo": {"type": "string", "minLength": 1},
+        "scan_date": {"type": "string"},
+        "scan_scope": {"type": "string", "enum": ["full-repo", "pr-diff", "directory", "multi-repo", "path", "re-evaluate"]},
+        "total_findings": {"type": "integer", "minimum": 0},
+        "confirmed": {"type": "integer", "minimum": 0},
+        "downgraded": {"type": "integer", "minimum": 0},
+        "dismissed": {"type": "integer", "minimum": 0},
+        "orchestrator_mode": {"type": "string", "enum": ["sub-agent", "inline-single-agent"]},
+        "partial_scan": {"type": "boolean"},
+        "history_source": {"type": "string", "enum": ["cache", "none", "disabled"]},
+        "threat_context_used": {"type": "boolean"},
+        "by_severity_confirmed": {
+          "description": "Tally of confirmed findings by merged_priority. Authoritative source for the report's confirmed-only severity line.",
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "by_severity_all_candidates": {
+          "description": "Tally of all candidate findings (confirmed + dismissed) by merged_priority. Authoritative source for the report's all-candidates severity line.",
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "finding_id", "reviewer_original_id", "title", "cwe",
+                     "technical_severity", "operational_priority", "merged_priority",
+                     "confidence", "verdict", "dedupe_status"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^FIND-[0-9]{3,}$"},
+          "finding_id": {"type": "string", "pattern": "^[A-Z]{2,4}-[a-f0-9]{12}$"},
+          "reviewer_original_id": {"type": "string", "pattern": "^[A-Z]{2,4}-[0-9]{3,}$"},
+          "title": {"type": "string", "minLength": 10},
+          "vulnerability_class": {"type": "string"},
+          "cwe": {"type": "string", "pattern": "^CWE-[0-9]+$"},
+          "technical_severity": {"type": "string", "enum": ["critical", "high", "medium", "low", "informational"]},
+          "operational_priority": {"type": "string", "enum": ["live_incident", "recent_incident", "recurring_fix_failure", "recurring_pattern", "novel"]},
+          "merged_priority": {"type": "string", "enum": ["critical", "high", "medium", "low", "informational"]},
+          "priority_upgrade_reason": {"type": "string"},
+          "confidence": {
+            "description": "Technical-existence confidence: how confident are we that the bug as described actually exists in the code at the cited file:line? High = code is unambiguous; medium = depends on a runtime assumption; low = needs human verification.",
+            "type": "string",
+            "enum": ["high", "medium", "low", "lead"]
+          },
+          "business_impact_confidence": {
+            "description": "Distinct from `confidence` (which scores technical existence). Scores the downstream business-impact claim: how confident are we that the bug, IF triggered, produces the asserted outcome (e.g. 'falsely-clean AML verdicts')? High = end-to-end exploit chain documented and traced to the impacted asset; medium = plausible chain with one or more assumptions; low = bug is real but the impact assertion is speculative. Optional but RECOMMENDED for high/critical findings - prevents overstated impact in the final report.",
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "exploit_chain": {
+            "description": "Step-by-step path from attacker-controlled input to the cited sink. REQUIRED when technical_severity is `high` or `critical` - the judge MUST downgrade to medium when this is missing or vacuous. Format: numbered list of concrete observable conditions an attacker must satisfy and the code-cited consequence at each step.",
+            "type": "string"
+          },
+          "verdict": {"type": "string", "enum": ["confirmed", "downgraded", "dismissed", "needs-investigation"]},
+          "dedupe_status": {"type": "string", "enum": ["duplicate_known_issue", "fix_regression_detected", "related_known_issue_new_instance", "known_pattern_probable_duplicate", "net_new_candidate", "needs_human_review", "duplicate_in_run"]},
+          "files": {"type": "array", "items": {"type": "string"}},
+          "source": {"type": "object"},
+          "sink": {"type": "object"},
+          "propagation_files": {
+            "description": "Ordered intermediate hops of a multi-file / second-order taint chain, between the source and the sink. Each entry documents a file:line the tainted value passes through (a helper, a stored write, a cross-endpoint read). The two ANCHORS (source_snippet at source_line, sink_snippet at sink_line) are still what verify-evidence.py checks literally; this array lets a genuine cross-function or second-order finding record the path WITHOUT being forced into a single lexical line. Optional; use it whenever the flow is not source-line-then-sink-line adjacent.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["file", "line", "note"],
+              "properties": {
+                "file": {"type": "string", "description": "repo-relative path of the hop"},
+                "line": {"type": "integer", "minimum": 1},
+                "note": {"type": "string", "description": "what happens to the tainted value here, e.g. 'stored to users.bio', 'passed to buildQuery() unescaped'"},
+                "kind": {"type": "string", "enum": ["helper", "stored-write", "stored-read", "reflection", "escape-hatch", "cross-endpoint"], "description": "the hop type"}
+              }
+            }
+          },
+          "remediation": {"type": "string"},
+          "historical_tickets": {"type": "array", "items": {"type": "string"}},
+          "threat_context": {"type": "object"},
+          "cross_service": {
+            "description": "True when the finding spans multiple services (source in one repo/service, sink in another). Set by cross-service-reviewer (XSR-) findings.",
+            "type": "boolean"
+          },
+          "services_involved": {
+            "description": "Services involved in a cross-service finding, with role in the vulnerability chain.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["service_id"],
+              "properties": {
+                "service_id": {"type": "string"},
+                "repo": {"type": "string"},
+                "role": {"type": "string", "enum": ["caller", "callee", "shared"]}
+              }
+            }
+          },
+          "source_repo": {
+            "description": "Repo where the attacker-controlled input enters (for cross-service findings).",
+            "type": "string"
+          },
+          "sink_repo": {
+            "description": "Repo where the dangerous operation executes (for cross-service findings).",
+            "type": "string"
+          },
+          "introduced_in_commit": {
+            "description": "Full git SHA of the commit that introduced this finding, when the scan can attribute it (PR diff or full-repo scan with git-history analysis). Empty / unset for pre-existing tech-debt findings. Used by report-generator to populate the optional 'Regressions introduced' section.",
+            "type": "string"
+          },
+          "regression_signal": {
+            "description": "Optional. Set when the finding describes a recently-introduced regression (vs pre-existing tech debt). The report-generator surfaces these in a dedicated section above the severity tables.",
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["control-removed", "new-attack-surface", "scope-expansion", "annotation-dropped", "rbac-removed", "none"]
+              },
+              "evidence": {
+                "description": "file:line of the removed/added control, or git-diff hunk reference",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

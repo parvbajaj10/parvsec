@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "parvsec/phase4-errors.schema.json",
+  "title": "parvsec phase4-errors.json",
+  "type": "object",
+  "required": ["phase", "started_at", "reviewers", "orchestrator_mode"],
+  "properties": {
+    "phase": {"type": "string", "const": "scan"},
+    "started_at": {"type": "string"},
+    "orchestrator_mode": {"type": "string", "enum": ["sub-agent", "inline-single-agent"]},
+    "orchestrator_mode_note": {"type": "string"},
+    "reviewers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["reviewer", "status", "findings_written"],
+        "properties": {
+          "reviewer": {"type": "string"},
+          "status": {"type": "string", "enum": ["ok", "skipped", "timeout", "error"]},
+          "message": {"type": "string"},
+          "findings_written": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

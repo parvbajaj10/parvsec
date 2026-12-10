@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "parvsec/phase-timings.schema.json",
+  "title": "parvsec phase-timings.json",
+  "description": "Optional performance telemetry artefact emitted by parvsec for every scan. Not required by validate-outputs.py; present when the orchestrator recorded timings.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scan_mode",
+    "started_at",
+    "finished_at",
+    "total_seconds",
+    "reviewer_execution_mode",
+    "phases"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "scan_mode": {
+      "type": "string",
+      "enum": ["full-repo", "pr-diff", "directory", "re-evaluate"]
+    },
+    "repo": {"type": "string"},
+    "started_at": {"type": "string"},
+    "finished_at": {"type": "string"},
+    "total_seconds": {"type": "number", "minimum": 0},
+    "reviewer_execution_mode": {
+      "type": "string",
+      "enum": [
+        "sub-agent-parallel",
+        "sub-agent-fast-parallel",
+        "sub-agent-serial",
+        "inline-single-agent"
+      ],
+      "description": "parallel = Agent tool with run_in_background. fast = PR fast-mode variants used for one or more reviewers. serial = sub-agents ran one at a time (degraded). inline = no Agent tool - parvsec did reviewer work itself."
+    },
+    "pr_context_cache_status": {
+      "type": "string",
+      "enum": ["hit", "miss", "disabled", "n/a"],
+      "description": "Only meaningful for scan_mode=pr-diff. n/a for other modes."
+    },
+    "pr_fast_reviewers_flag": {"type": "boolean"},
+    "phases": {
+      "type": "object",
+      "description": "Per-phase wall-clock timings. Phases absent from this object were not run in this scan mode.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["seconds"],
+        "properties": {
+          "started_at": {"type": "string"},
+          "finished_at": {"type": "string"},
+          "seconds": {"type": "number", "minimum": 0},
+          "skipped": {"type": "boolean"},
+          "skip_reason": {"type": "string"}
+        }
+      }
+    },
+    "reviewers": {
+      "type": "object",
+      "description": "Per-reviewer wall-clock timings keyed by reviewer name.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["seconds", "variant", "status"],
+        "properties": {
+          "started_at": {"type": "string"},
+          "finished_at": {"type": "string"},
+          "seconds": {"type": "number", "minimum": 0},
+          "variant": {
+            "type": "string",
+            "enum": ["default", "fast", "inline"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ok", "skipped", "timeout", "error"]
+          },
+          "findings_written": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

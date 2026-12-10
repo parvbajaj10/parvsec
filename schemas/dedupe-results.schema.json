@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "parvsec/dedupe-results.schema.json",
+  "title": "parvsec dedupe-results.json",
+  "type": "object",
+  "required": ["results"],
+  "properties": {
+    "metadata": {"type": "object"},
+    "summary": {"type": "object"},
+    "history_source": {"type": "string", "enum": ["cache", "none", "disabled"]},
+    "cache_timestamp": {"type": ["string", "null"]},
+    "cache_dir": {"type": "string"},
+    "collapsed": {"type": "array"},
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["finding_id", "classification"],
+        "properties": {
+          "finding_id": {"type": "string"},
+          "reviewer_original_id": {"type": "string"},
+          "finding_file": {"type": "string"},
+          "classification": {"type": "string", "enum": ["duplicate_known_issue", "fix_regression_detected", "related_known_issue_new_instance", "known_pattern_probable_duplicate", "net_new_candidate", "needs_human_review", "duplicate_in_run"]},
+          "matched_historical_tickets": {"type": "array"},
+          "matched_findings_in_run": {"type": "array"},
+          "rationale": {"type": "string"},
+          "scores": {"type": "object"},
+          "similarity_features": {"type": "object"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "name": "parvsec",
+  "version": "1.0.0",
+  "description": "parvsec - a multi-lane offensive and defensive security agent. Three lanes: (1) CODE, a source-review orchestrator with language and domain reviewers (Java/Kotlin, TypeScript/React, Python, Terraform, API/AuthZ, secrets/crypto, dependencies, messaging, GitHub Actions), evidence verification, false-positive judging and fail-closed report gates; (2) BLACKBOX, authorization-gated live-target recon and web/API testing for bug bounty and pentest engagements, with HTTP request/response evidence; (3) CTF, an autonomous CTFd/rCTF challenge solver with platform fingerprinting, budget-aware park-and-rotate scheduling and flag submission. All org-specific facts live in a swappable context pack, so one engine serves many engagements.",
+  "author": {
+    "name": "Parv Bajaj"
+  },
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "appsec",
+    "sast",
+    "code-review",
+    "vulnerability",
+    "bug-bounty",
+    "pentest",
+    "blackbox",
+    "recon",
+    "ctf",
+    "java",
+    "kotlin",
+    "typescript",
+    "react",
+    "python",
+    "terraform"
+  ],
+  "userConfig": {
+    "context_pack": {
+      "title": "Context pack directory",
+      "description": "Directory holding the active engagement's context pack (context.md, patterns/, scope, rules of engagement). One pack per client/target/CTF. When unset, parvsec runs with shipped generic defaults and every org-level fact is treated as [ASSUMED].",
+      "type": "directory",
+      "sensitive": false
+    },
+    "workspace_path": {
+      "title": "Workspace path",
+      "description": "Root directory where target repos are cloned (e.g. ~/code). Used to resolve bare repo names.",
+      "type": "directory",
+      "sensitive": false
+    },
+    "engagement_mode": {
+      "title": "Engagement mode",
+      "description": "code (default) = source review only. blackbox = live-target testing, requires authorization in the context pack. ctf = autonomous CTF solving. hybrid = code + blackbox correlated.",
+      "type": "string",
+      "sensitive": false
+    },
+    "prior_art_dir": {
+      "title": "Prior-art corpus directory",
+      "description": "Where scripts/install-prior-art.sh fetches the disclosed-report + writeup corpora (default ${CLAUDE_PLUGIN_DATA}/prior-art). parvsec RETRIEVES the top-K relevant reports per target via scripts/prior-art-query.py - it never loads the corpus into context. Exposed as PARVSEC_PRIOR_ART_DIR.",
+      "type": "directory",
+      "sensitive": false
+    },
+    "oast_host": {
+      "title": "Out-of-band (OAST) host for blind-vuln verification",
+      "description": "An operator-controlled out-of-band callback host (interactsh / Burp Collaborator / an authorized request-logger) that finding-verifier uses to PROVE blind SSRF/XXE/RCE/SQLi: it plants a unique token and polls for the callback. Exposed as PARVSEC_OAST_HOST. Without it, blind crown-jewel bugs stay unverified.",
+      "type": "string",
+      "sensitive": false
+    },
+    "hunt_mode": {
+      "title": "Hunt mode (recall-first)",
+      "description": "off (default) = precision-first: only fully-confirmed findings, low false positives. on = recall-first for offensive engagements (blackbox/hybrid/ctf): reviewers enumerate the FULL attack surface and test every applicable class per entry point, exploit-to-confirm aggressively, file plausible-unconfirmed hits as ranked LEADS (confidence: lead, judge verdict: needs-investigation) instead of dropping them, and every run emits a coverage report (classes tested vs not-reached, with reasons). Set PARVSEC_HUNT_MODE=1 to enable.",
+      "type": "string",
+      "sensitive": false
+    },
+    "threat_context_mode": {
+      "title": "Threat-context layer mode",
+      "description": "off (default) = skip, scans run code-only. auto = load existing fresh bundle, ask before building. refresh = always rebuild (CI). load = load existing only.",
+      "type": "string",
+      "sensitive": false
+    },
+    "history_mode": {
+      "title": "Prior-findings history mode",
+      "description": "cache-only (default) = read the local history cache if present, skip otherwise. off = disable history entirely.",
+      "type": "string",
+      "sensitive": false
+    },
+    "history_cache_dir": {
+      "title": "History cache directory",
+      "description": "Override the plugin-global prior-findings cache. Default: ${CLAUDE_PLUGIN_DATA}/history-cache.",
+      "type": "directory",
+      "sensitive": false
+    },
+    "blackbox_max_rps": {
+      "title": "Blackbox max requests/second",
+      "description": "Hard client-side rate limit for the blackbox lane. Default 2. Bug bounty programs commonly require low rates; exceeding a program's stated limit can void safe harbour.",
+      "type": "string",
+      "sensitive": false
+    },
+    "ctf_platform_url": {
+      "title": "CTF platform base URL",
+      "description": "Base URL of the CTF platform (e.g. https://ctf.example.com). Used by the ctf lane for fingerprinting and API discovery.",
+      "type": "string",
+      "sensitive": false
+    },
+    "ctf_token": {
+      "title": "CTF API token",
+      "description": "CTFd/rCTF API token. Prefer this over username/password. Never written to any report artefact.",
+      "type": "string",
+      "sensitive": true
+    },
+    "ctf_cookie_jar": {
+      "title": "CTF session cookie jar",
+      "description": "Path to a Netscape cookie file holding an authenticated browser session for a session-authenticated CTF platform (codelivly / HTB / TryHackMe class). parvsec sends it on every request and never writes cookie values into any artefact - only this path. Preferred over a pasted token.",
+      "type": "string",
+      "sensitive": false
+    },
+    "ctf_challenge_budget": {
+      "title": "CTF per-challenge step budget",
+      "description": "Max solver steps before a challenge is parked and the scheduler rotates to the next one. Default 25. Lower saves tokens; higher solves harder challenges.",
+      "type": "string",
+      "sensitive": false
+    }
+  },
+  "mcpServers": {
+    "parvsec-hackerone": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/hackerone-mcp.py"
+      ]
+    }
+  },
+  "homepage": "https://github.com/parvbajaj10/parvsec",
+  "repository": "https://github.com/parvbajaj10/parvsec"
+}

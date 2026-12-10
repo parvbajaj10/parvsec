@@ -1,0 +1,7 @@
+{
+  "id": "rot13",
+  "category": "crypto",
+  "flag": "flag{rot13_caesar_cousin}",
+  "description": "cipher.txt is ROT13-encoded.",
+  "files": ["cipher.txt"]
+}

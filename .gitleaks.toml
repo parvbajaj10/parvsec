@@ -1,0 +1,17 @@
+# Findings in these files were manually reviewed and are documentation examples or
+# test fixtures, not real secrets (curl/ffuf command snippets; a redaction unit
+# test that scrubs fake secrets).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "curl/ffuf command examples in agent prompts and the recon playbook"
+paths = [
+  '''data/ctf-recon-playbook\.md''',
+  '''agents/blackbox-api-reviewer\.md''',
+  '''agents/blackbox-web-reviewer\.md''',
+]
+
+[[allowlists]]
+description = "redaction unit test asserts fake secrets are scrubbed"
+paths = ['''tests/test_ctf_learn\.py''']
